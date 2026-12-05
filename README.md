@@ -13,3 +13,19 @@ Turn a pile of downloaded Pinterest pins into print-ready poster sheets.
 Everything runs in the browser — images never leave your computer. It's a single `index.html` with no build step.
 
 **Printing tip:** ask the print shop to print at actual size / 100%, not "fit to page".
+
+## Import from Pinterest (optional)
+
+The **Import from Pinterest** button lets you pick pins from your own boards and imports the full-size images. It uses small server functions in `api/pinterest/` (Vercel serverless) so the app secret never reaches the browser. Your login is kept only in an encrypted cookie in your own browser.
+
+Setup on Vercel (Project → Settings → Environment Variables), then redeploy:
+
+| Name | Value |
+|---|---|
+| `PINTEREST_CLIENT_ID` | Your Pinterest App ID |
+| `PINTEREST_CLIENT_SECRET` | Your Pinterest App secret key |
+| `SESSION_SECRET` | Any long random string (encrypts the login cookie) |
+
+In the Pinterest developer portal, add this redirect URI to the app: `https://poster-sheet-builder.vercel.app/api/pinterest/callback`
+
+Without these settings, or when the page is opened as a plain file, the button stays hidden and the rest of the tool works as before.
