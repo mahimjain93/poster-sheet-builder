@@ -117,10 +117,42 @@ button{cursor:pointer}
 .tips li{margin:5px 0;color:var(--muted);line-height:1.45}
 code{background:#f1eee9;border-radius:4px;padding:1px 5px;font-size:12.5px}
 .drop-on .stage{outline:3px dashed var(--accent);outline-offset:-10px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:9px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .busy{position:fixed;inset:0;background:rgba(251,250,248,.75);display:none;align-items:center;justify-content:center;z-index:70;font-weight:600;font-size:15px}
 .busy.show{display:flex}
+/* Import from Pinterest */
+.pinbtn{border-color:#e60023;color:#e60023}
+.pinbtn:hover{border-color:#e60023;background:#fff0f2}
+.pinmodal{position:fixed;inset:0;background:rgba(29,28,26,.45);z-index:66;display:flex;align-items:center;justify-content:center;padding:16px}
+.pinmodal[hidden]{display:none}
+.pinbox{background:var(--panel);border-radius:14px;width:min(1040px,100%);height:min(760px,100%);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+.pinhead,.pinfoot{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pinfoot{border-bottom:0;border-top:1px solid var(--line)}
+.pinhead b{font-size:15px}
+.pinhead .xbtn{font-size:22px}
+.pinbody{flex:1;min-height:0;display:flex}
+.pin-connect{margin:auto;max-width:440px;text-align:center;padding:30px}
+.pin-connect p{line-height:1.5;margin:8px 0}
+.pin-connect .btn{display:inline-block;margin-top:14px;text-decoration:none;background:#e60023;border-color:#e60023}
+.pinboards{width:240px;flex:none;border-right:1px solid var(--line);overflow-y:auto;padding:8px}
+.pinboard{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px}
+.pinboard:hover{background:#f1eee9}
+.pinboard.on{background:var(--accent-soft)}
+.pinboard img,.pinboard .ph{width:40px;height:40px;border-radius:6px;object-fit:cover;background:#e7e1d7;flex:none}
+.pinboard span{display:block;font-size:12px;color:var(--muted)}
+.pinboard b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.pinmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.pintools{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.pingrid{flex:1;overflow-y:auto;padding:12px 14px;columns:150px;column-gap:10px}
+.pin{position:relative;break-inside:avoid;margin-bottom:10px;border-radius:10px;overflow:hidden;cursor:pointer;background:#e7e1d7;outline:3px solid transparent;outline-offset:-3px}
+.pin img{display:block;width:100%;height:auto;min-height:60px}
+.pin .tick{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.9);border:1.5px solid rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.pin.on{outline-color:var(--accent)}
+.pin.on .tick{background:var(--accent);border-color:var(--accent)}
+.pin .sz{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:99px}
+.pinempty{margin:auto;color:var(--muted);text-align:center;padding:30px}
+@media (max-width:700px){.pinbody{flex-direction:column}.pinboards{width:auto;max-height:30%;border-right:0;border-bottom:1px solid var(--line)}}
 .foot{padding:14px 16px}
 /* size slider */
 .slider input{width:100%;accent-color:var(--accent)}
@@ -187,6 +219,7 @@ code{background:#f1eee9;border-radius:4px;padding:1px 5px;font-size:12.5px}
 <div class="top">
   <div class="brand">Poster Sheet Builder<small>Drop pins → sharp sizes → packed sheets → print</small></div>
   <button class="btn primary" id="addBtn">+ Add images</button>
+  <button class="btn pinbtn" id="pinBtn" hidden title="Pick pins from your own Pinterest boards">Import from Pinterest</button>
   <button class="btn" id="arrangeBtn" title="Re-pack every sheet from scratch">Auto-arrange</button>
   <button class="btn" id="undoBtn" disabled>Undo</button>
   <div class="spacer"></div>
@@ -259,6 +292,24 @@ code{background:#f1eee9;border-radius:4px;padding:1px 5px;font-size:12.5px}
 <div class="imgbar" id="imgbar"></div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
+<div class="pinmodal" id="pinModal" hidden>
+  <div class="pinbox" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="pinhead">
+      <b id="pinTitle">Import from Pinterest</b>
+      <span class="hint" id="pinWho"></span>
+      <span class="spacer"></span>
+      <button class="linkbtn" id="pinLogout" hidden>Disconnect</button>
+      <button class="xbtn" id="pinClose" title="Close">×</button>
+    </div>
+    <div class="pinbody" id="pinBody"></div>
+    <div class="pinfoot" id="pinFoot" hidden>
+      <span class="hint" id="pinCount">No pins selected</span>
+      <span class="spacer"></span>
+      <button class="btn" id="pinClear">Clear selection</button>
+      <button class="btn primary" id="pinImport" disabled>Import</button>
+    </div>
+  </div>
+</div>
 <div class="busy" id="busy">Working…</div>
 
 <script>
@@ -1390,7 +1441,154 @@ let toastT;
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'), 4200); }
 function busy(on, t){ const b=$('#busy'); if (t) b.textContent=t; b.classList.toggle('show', !!on); }
 
+/* ---------- Import from Pinterest ----------
+   Talks to the small server functions in /api/pinterest (Vercel). They hold the app secret and the
+   visitor's login cookie; the page only ever sees board and pin data. On a copy of this page without
+   those functions (opened from disk, or the claude.ai copy) the button simply stays hidden. */
+const PIN = {me:null, boards:[], boardsBm:null, board:null, pins:[], pinsBm:null, picked:new Map(), loading:''};
+const pinModal = $('#pinModal');
+async function pinApi(path, opts){
+  const r = await fetch('/api/pinterest/' + path, {credentials:'same-origin', ...(opts||{})});
+  let j = null; try { j = await r.json(); } catch(_){}
+  if (!r.ok){ const e = new Error((j && j.error) || `Request failed (${r.status})`); e.status = r.status; throw e; }
+  return j;
+}
+function pinLost(e){ // the login expired or was revoked
+  if (e && e.status === 401){ PIN.me = {...(PIN.me||{}), connected:false}; PIN.boards = []; PIN.board = null; PIN.pins = []; renderPin(); toast('Your Pinterest login has expired — connect again'); return true; }
+  return false;
+}
+async function pinCheck(){
+  if (location.protocol === 'file:') return;
+  try { PIN.me = await pinApi('me'); } catch(_){ return; }
+  if (!PIN.me || !PIN.me.configured) return;
+  $('#pinBtn').hidden = false;
+  const flag = new URLSearchParams(location.search).get('pinterest');
+  if (flag){
+    window.history.replaceState(null, '', location.pathname);
+    if (flag === 'connected') openPinModal();
+    else toast(flag === 'denied' ? 'Pinterest access was not allowed' : 'Pinterest login didn’t work — please try again');
+  }
+}
+function openPinModal(){
+  pinModal.hidden = false; renderPin();
+  if (PIN.me && PIN.me.connected && !PIN.boards.length) loadBoards();
+}
+function closePinModal(){ pinModal.hidden = true; }
+async function loadBoards(more){
+  PIN.loading = 'boards'; renderPin();
+  try {
+    const j = await pinApi('boards' + (more && PIN.boardsBm ? '?bookmark=' + encodeURIComponent(PIN.boardsBm) : ''));
+    PIN.boards = more ? PIN.boards.concat(j.items) : j.items; PIN.boardsBm = j.bookmark;
+    PIN.loading = '';
+    if (!PIN.board && PIN.boards.length) return loadPins(PIN.boards[0].id);
+  } catch(e){ PIN.loading = ''; if (!pinLost(e)) toast('Couldn’t load your boards: ' + e.message); }
+  renderPin();
+}
+async function loadPins(boardId, more){
+  if (!more){ PIN.board = boardId; PIN.pins = []; PIN.pinsBm = null; }
+  PIN.loading = 'pins'; renderPin();
+  try {
+    const q = 'board=' + encodeURIComponent(boardId) + (more && PIN.pinsBm ? '&bookmark=' + encodeURIComponent(PIN.pinsBm) : '');
+    const j = await pinApi('pins?' + q);
+    if (PIN.board !== boardId) return;                       // the user switched boards meanwhile
+    PIN.pins = PIN.pins.concat(j.items); PIN.pinsBm = j.bookmark;
+  } catch(e){ if (!pinLost(e)) toast('Couldn’t load pins: ' + e.message); }
+  PIN.loading = ''; renderPin();
+}
+const sizeLabel = p => p.size === 'originals' ? 'Full size' + (p.width ? ` · ${p.width}px` : '') : (p.width ? `${p.width}px` : (p.size || ''));
+function renderPin(){
+  if (pinModal.hidden) return;
+  const m = PIN.me || {};
+  $('#pinWho').textContent = m.connected ? (m.username ? `Connected as @${m.username}` : 'Connected') : '';
+  $('#pinLogout').hidden = !m.connected;
+  $('#pinFoot').hidden = !m.connected;
+  const body = $('#pinBody');
+  if (!m.connected){
+    body.innerHTML = `<div class="pin-connect"><b style="font-size:16px">Connect your Pinterest account</b>
+      <p>Pick pins straight from your own boards. The tool imports the full-size image wherever Pinterest has one.</p>
+      <p class="hint">Read-only access: it can’t post, edit or delete anything on Pinterest. Your images stay in your browser.</p>
+      <a class="btn primary" href="/api/pinterest/login">Connect Pinterest</a></div>`;
+    return;
+  }
+  const boards = PIN.boards.map(b => `<button class="pinboard${b.id===PIN.board?' on':''}" data-board="${esc(b.id)}">${b.cover?`<img src="${esc(b.cover)}" alt="">`:'<div class="ph"></div>'}<div style="min-width:0"><b>${esc(b.name)}</b><span>${b.pins ?? '?'} pin${b.pins===1?'':'s'}${b.privacy==='SECRET'?' · secret':''}</span></div></button>`).join('')
+    + (PIN.boardsBm ? `<button class="linkbtn" data-more="boards" style="margin:8px">More boards</button>` : '')
+    + (PIN.loading==='boards' ? '<p class="hint" style="padding:8px">Loading boards…</p>' : (!PIN.boards.length ? '<p class="hint" style="padding:8px">No boards found.</p>' : ''));
+  const b = PIN.boards.find(x => x.id === PIN.board);
+  const onBoard = PIN.pins.filter(p => PIN.picked.has(p.id)).length;
+  const grid = PIN.pins.map(p => `<div class="pin${PIN.picked.has(p.id)?' on':''}" data-pin="${esc(p.id)}" title="${esc(p.title||'')}"><img src="${esc(p.thumb||p.url)}" loading="lazy" alt=""><span class="tick">✓</span><span class="sz">${esc(sizeLabel(p))}</span></div>`).join('');
+  body.innerHTML = `<div class="pinboards">${boards}</div>
+    <div class="pinmain">
+      <div class="pintools"><b>${b ? esc(b.name) : ''}</b><span class="hint">${PIN.pins.length ? `${PIN.pins.length} pins loaded · ${onBoard} selected here` : ''}</span><span class="spacer"></span>
+        ${PIN.pins.length ? `<button class="linkbtn" data-act="all">Select all loaded</button><button class="linkbtn" data-act="none">Unselect these</button>` : ''}</div>
+      <div class="pingrid">${grid}${PIN.loading==='pins' ? '<p class="hint" style="column-span:all">Loading pins…</p>' : (!PIN.pins.length && b ? '<p class="pinempty" style="column-span:all">No image pins on this board.</p>' : '')}
+        ${PIN.pinsBm && PIN.loading!=='pins' ? '<div style="column-span:all;text-align:center;padding:8px"><button class="btn" data-more="pins">Load more pins</button></div>' : ''}</div>
+    </div>`;
+  const n = PIN.picked.size;
+  $('#pinCount').textContent = n ? `${n} pin${n>1?'s':''} selected` : 'Click pins to select them';
+  $('#pinImport').disabled = !n; $('#pinImport').textContent = n ? `Import ${n} pin${n>1?'s':''}` : 'Import';
+  $('#pinClear').disabled = !n;
+}
+pinModal.addEventListener('click', e => {
+  if (e.target === pinModal) return closePinModal();
+  const t = e.target.closest('[data-board],[data-pin],[data-more],[data-act]'); if (!t) return;
+  if (t.dataset.board){ if (t.dataset.board !== PIN.board) loadPins(t.dataset.board); }
+  else if (t.dataset.pin){ const p = PIN.pins.find(x => x.id === t.dataset.pin); if (!p) return; PIN.picked.has(p.id) ? PIN.picked.delete(p.id) : PIN.picked.set(p.id, p); renderPin(); }
+  else if (t.dataset.more === 'pins') loadPins(PIN.board, true);
+  else if (t.dataset.more === 'boards') loadBoards(true);
+  else if (t.dataset.act === 'all'){ PIN.pins.forEach(p => PIN.picked.set(p.id, p)); renderPin(); }
+  else if (t.dataset.act === 'none'){ PIN.pins.forEach(p => PIN.picked.delete(p.id)); renderPin(); }
+});
+$('#pinBtn').onclick = openPinModal;
+$('#pinClose').onclick = closePinModal;
+$('#pinClear').onclick = () => { PIN.picked.clear(); renderPin(); };
+$('#pinLogout').onclick = async () => {
+  try { await pinApi('logout', {method:'POST'}); } catch(_){}
+  PIN.me = {...(PIN.me||{}), connected:false, username:null}; PIN.boards = []; PIN.board = null; PIN.pins = []; PIN.picked.clear(); renderPin();
+  toast('Disconnected from Pinterest');
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pinModal.hidden) closePinModal(); });
+// Download one pin: try the full-size file straight from Pinterest, then through our server, then the next size down.
+async function pinBlob(p){
+  const get = async (url, proxy) => {
+    const r = await fetch(proxy ? '/api/pinterest/image?u=' + encodeURIComponent(url) : url, proxy ? {credentials:'same-origin'} : {mode:'cors'});
+    if (!r.ok) throw new Error(String(r.status));
+    const b = await r.blob(); if (!b.type.startsWith('image/')) throw new Error('not an image'); return b;
+  };
+  for (const [url, size] of [[p.url, p.size], [p.fallback, 'smaller']]){
+    if (!url) continue;
+    try { return {blob: await get(url, false), size}; } catch(_){}
+    try { return {blob: await get(url, true), size}; } catch(_){}
+  }
+  return null;
+}
+$('#pinImport').onclick = async () => {
+  const list = [...PIN.picked.values()]; if (!list.length) return;
+  const out = new Array(list.length); let done = 0, full = 0, failed = 0, next = 0;
+  busy(true, `Importing 0 / ${list.length} from Pinterest…`);
+  const worker = async () => {
+    while (next < list.length){
+      const i = next++, p = list[i], got = await pinBlob(p);
+      if (got){
+        const ext = ((got.blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')).replace(/[^a-z0-9]/g, '');
+        const base = (p.title || 'pin').replace(/[^\w\- ]+/g, '').trim().slice(0, 40) || 'pin';
+        out[i] = new File([got.blob], `${base}-${p.id}.${ext}`, {type: got.blob.type});
+        if (got.size === 'originals') full++;
+      } else failed++;
+      busy(true, `Importing ${++done} / ${list.length} from Pinterest…`);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  busy(false);
+  const files = out.filter(Boolean);
+  closePinModal(); PIN.picked.clear();
+  if (files.length) await addFiles(files);
+  setTimeout(() => toast(files.length
+    ? `Imported ${files.length} pin${files.length>1?'s':''} from Pinterest${full ? ` · ${full} full-size` : ''}${failed ? ` · ${failed} couldn’t be downloaded` : ''}`
+    : 'None of the selected pins could be downloaded — please try again'), files.length ? 1500 : 0);
+};
+
 buildSettings(); render();
+pinCheck();
 (async () => {
   try { if (window.claude && window.claude.use) DL = await window.claude.use('downloads'); } catch(_){ DL = null; }
 })();
